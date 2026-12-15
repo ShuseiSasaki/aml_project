@@ -1,0 +1,15 @@
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Juputer
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Data (large files)
+data/raw/
