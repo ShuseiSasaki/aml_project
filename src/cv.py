@@ -24,14 +24,14 @@ def stratified_kfold(y, k=5, seed=42):
     for i in range(k):
         test = np.concat([split_fraud_idx[i], split_normal_idx[i]])
         train = np.setdiff1d(all_idx, test)
-        train_test_split.append((test, train))
+        train_test_split.append((train, test))
 
     return train_test_split
 
 if __name__ == "__main__":
     y = np.array([1, 0, 0, 1, 0, 0, 1, 0, 1, 0])
     for train, test in stratified_kfold(y, k=2):
-        print(test, y[test].sum())                  # 2 frauds
+        print(test, y[test].sum())
         print(train, y[train].sum())
-        print(len(np.intersect1d(train, test)))     # 0: no overlap, so no leakage
-        print(len(train) + len(test))               # 10: nothing lost
+        print(len(np.intersect1d(train, test)))
+        print(len(train) + len(test))
