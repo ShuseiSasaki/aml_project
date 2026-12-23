@@ -30,3 +30,23 @@ class LDA:
         it is log odds. so if z > 0, it is more likely to be a fraud
         '''
         return X@self.w + self.b
+
+# test
+if __name__ == "__main__":
+    from src.data import load_data, FEATURES
+    from src.cv import stratified_kfold
+    from src.metrics import average_precision
+
+    # load the 29 features and the labels
+    df = load_data()
+    X = df[FEATURES].values
+    y = df['Class'].values
+
+    # fit on the training rows and score the test rows of each fold
+    ap = []
+    for train, test in stratified_kfold(y):
+        z = LDA().fit(X[train], y[train]).decision_function(X[test])
+        ap.append(average_precision(y[test], z))
+
+    print(np.round(ap, 4))
+    print(np.mean(ap))

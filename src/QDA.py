@@ -61,6 +61,5 @@ if __name__ == "__main__":
         z = QDA().fit(X[train], y[train]).decision_function(X[test])
         ap.append(average_precision(y[test], z))
 
-    # expected: mean about 0.614
     print(np.round(ap, 4))
     print(np.mean(ap))
