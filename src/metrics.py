@@ -36,14 +36,20 @@ def precision_recall_curve(y_true, scores):
 
 def average_precision(y_true, scores):
     """
-    Mean of precision of scores for all the frauds to be caught by the model
+    Mean of precision weighted by the increase in recall, where equal scores are flagged together
     """
-    precision, _ = precision_recall_curve(y_true, scores)
+    precision, recall = precision_recall_curve(y_true, scores)
 
-    # return the mean of prescision where y_true is 1 (fraud)
-    y, _, _ = _ranked_counts(y_true, scores)
-    mask = y == 1
-    return precision[mask].mean()
+    # find the last transaction of each group of equal scores
+    s = np.sort(scores)[::-1]
+    last = np.append(s[:-1] > s[1:], True)
+
+    # keep only these positions, as we cannot flag a part of a group
+    precision = precision[last]
+    recall = recall[last]
+
+    # weight each precision by the share of frauds the group adds
+    return np.sum(precision * np.diff(recall, prepend = 0))
 
 
 def roc_curve(y_true, scores):
